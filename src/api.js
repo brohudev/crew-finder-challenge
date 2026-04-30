@@ -6,9 +6,17 @@ function simulatedLatency(query) {
   return Math.max(150, 1400 - query.length * 250)
 }
 
-export function searchCrew(query) {
-  return new Promise(resolve => {
-    setTimeout(() => {
+// Accepts an optional AbortSignal. When the signal fires the pending timer is
+// cleared and the promise rejects with the signal's reason (an AbortError),
+// so callers can distinguish a deliberate cancellation from a real error.
+export function searchCrew(query, { signal } = {}) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason)
+      return
+    }
+
+    const timer = setTimeout(() => {
       const q = query.trim().toLowerCase()
       const matches = CREW.filter(
         c =>
@@ -17,5 +25,10 @@ export function searchCrew(query) {
       )
       resolve(matches)
     }, simulatedLatency(query))
+
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      reject(signal.reason)
+    }, { once: true })
   })
 }
