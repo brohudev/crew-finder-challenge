@@ -3,7 +3,7 @@ import { searchCrew } from './api'
 
 // How long to wait after the last keystroke before sending a request.
 // Keeps the number of in-flight requests low on a constrained network.
-const DEBOUNCE_MS = 200
+const DEBOUNCE_MS = 150
 
 export default function App() {
   const [query, setQuery] = useState('')
